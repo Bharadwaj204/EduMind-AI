@@ -1,6 +1,34 @@
 import React from 'react';
-import { BookOpen, Calendar, Trophy } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import { Subject } from '../../types';
+
+const review: Record<string, [string, string]> = {
+  Mathematics: ['Solve 3x + 6 = 21.', 'Subtract 6 and divide by 3 to get x = 5.'],
+  Science: ['What process converts water vapor into liquid water?', 'Condensation. Cooling water vapor forms liquid droplets.'],
+  Programming: ['What does [2, 4, 6].map(n => n / 2) return?', 'A new array [1, 2, 3]. Each value is divided by two.'],
+  Literature: ['What figure of speech is “the wind whispered”?', 'Personification gives the wind a human action.'],
+  History: ['Is a diary written during an event a primary or secondary source?', 'A primary source. It gives a firsthand perspective.'],
+  Art: ['What is the difference between a tint and a shade?', 'Mix white into a color for a tint, or black for a shade.'],
+};
+
+export function PracticeButton({ subject, compact = false }: { subject: Subject; compact?: boolean }) {
+  const dialog = React.useRef<HTMLDialogElement>(null);
+  const [question, answer] = review[subject.name] ?? [
+    'In one sentence, explain your latest topic without using your notes.',
+    'Compare your explanation with your notes and identify one example and one missing detail.',
+  ];
+  return <>
+    <button className={compact ? 'text-purple-600 hover:text-purple-700 font-medium' : 'flex-1 rounded-lg bg-purple-600 text-white py-2 px-4 font-medium hover:bg-purple-700'}
+      onClick={() => dialog.current?.showModal()}>Continue</button>
+    <dialog ref={dialog} aria-label={subject.name + ' practice'} className="rounded-xl p-6 max-w-md w-11/12 text-base text-gray-800 backdrop:bg-black/40"
+      onClose={() => dialog.current?.querySelector('details')?.removeAttribute('open')}>
+      <h2 className="text-xl font-bold mb-3">{subject.name} practice</h2>
+      <p>{question}</p>
+      <details className="my-4"><summary className="cursor-pointer text-purple-700 font-medium">Show explanation</summary><p className="mt-2">{answer}</p></details>
+      <button className="px-4 py-2 bg-purple-600 text-white rounded-lg" onClick={() => dialog.current?.close()}>Close</button>
+    </dialog>
+  </>;
+}
 
 interface SubjectCardProps {
   subject: Subject;
@@ -77,9 +105,7 @@ const SubjectCard: React.FC<SubjectCardProps> = ({ subject }) => {
           <BookOpen className="w-3 h-3" />
           <span>{subject.totalLessons} lessons</span>
         </div>
-        <button className="text-purple-600 hover:text-purple-700 font-medium">
-          Continue
-        </button>
+        <PracticeButton subject={subject} compact />
       </div>
     </div>
   );
